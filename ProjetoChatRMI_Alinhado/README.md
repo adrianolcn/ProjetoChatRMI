@@ -45,4 +45,4 @@ Terminal 3:
 ./run-client.sh
 ```
 
-Use `/sair` para desconectar um cliente.
+Use `/usuarios` para listar os participantes e `/sair` para desconectar um cliente.

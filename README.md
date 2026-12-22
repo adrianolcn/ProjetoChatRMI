@@ -21,7 +21,10 @@ chmod +x compile.sh run-server.sh run-client.sh
 ./run-client.sh   # terminais 2, 3, ...
 ```
 
-Digite `/sair` para deixar a sala.
+Comandos dentro do chat:
+
+- `/usuarios`: lista quem está na sala
+- `/sair`: deixa a sala
 
 ## Mais detalhes
 

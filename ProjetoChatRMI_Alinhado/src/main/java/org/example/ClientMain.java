@@ -2,6 +2,7 @@ package org.example;
 
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.List;
 import java.util.Scanner;
 
 public class ClientMain {
@@ -32,6 +33,7 @@ public class ClientMain {
             server.registerClient(username, client);
 
             System.out.println("Conectado ao chat.");
+            System.out.println("Digite /usuarios para ver quem esta na sala.");
             System.out.println("Digite /sair para encerrar.");
 
             while (true) {
@@ -41,6 +43,13 @@ public class ClientMain {
                     server.unregisterClient(username);
                     username = null;
                     break;
+                }
+
+                if (message.trim().equalsIgnoreCase("/usuarios")) {
+                    List<String> usernames = server.listClients();
+                    System.out.println(
+                            "Na sala (" + usernames.size() + "): " + String.join(", ", usernames));
+                    continue;
                 }
 
                 if (!message.isBlank()) {

@@ -2,6 +2,8 @@ package org.example;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -32,6 +34,13 @@ public class ChatServerImpl extends UnicastRemoteObject implements ChatServerInt
             System.out.println("Aluno " + username + " saiu da sala");
             sendMessage("ChatSD", username + " saiu da sala");
         }
+    }
+
+    @Override
+    public List<String> listClients() throws RemoteException {
+        List<String> usernames = new ArrayList<>(clients.keySet());
+        usernames.sort(String.CASE_INSENSITIVE_ORDER);
+        return usernames;
     }
 
     @Override
