@@ -2,6 +2,8 @@ package org.example;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -38,14 +40,25 @@ public class ChatServerImpl extends UnicastRemoteObject implements ChatServerInt
     public void sendMessage(String sender, String message) throws RemoteException {
         System.out.println("[" + sender + "] " + message);
 
+        List<String> desconectados = new ArrayList<>();
+
         for (Map.Entry<String, ChatClientInterface> entry : clients.entrySet()) {
             try {
                 entry.getValue().receiveMessage(sender, message);
             } catch (RemoteException e) {
                 System.err.println(
                         "Erro ao enviar a mensagem para " + entry.getKey() + ". Removendo cliente");
-                clients.remove(entry.getKey());
+                // So remove se o nome ainda for deste cliente: ele pode ter sido
+                // liberado e reutilizado por outra pessoa durante o envio.
+                if (clients.remove(entry.getKey(), entry.getValue())) {
+                    desconectados.add(entry.getKey());
+                }
             }
+        }
+
+        // Avisa so depois do laco, quando todos ja receberam a mensagem original.
+        for (String username : desconectados) {
+            sendMessage("ChatSD", username + " perdeu a conexao");
         }
     }
 }
