@@ -9,6 +9,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class ChatServerImpl extends UnicastRemoteObject implements ChatServerInterface {
 
+    private static final String COMANDO_USUARIOS = "/usuarios";
+
     private final Map<String, ChatClientInterface> clients = new ConcurrentHashMap<>();
 
     public ChatServerImpl() throws RemoteException {
@@ -38,6 +40,11 @@ public class ChatServerImpl extends UnicastRemoteObject implements ChatServerInt
 
     @Override
     public void sendMessage(String sender, String message) throws RemoteException {
+        if (message.trim().equalsIgnoreCase(COMANDO_USUARIOS)) {
+            listarUsuarios(sender);
+            return;
+        }
+
         System.out.println("[" + sender + "] " + message);
 
         List<String> desconectados = new ArrayList<>();
@@ -60,5 +67,21 @@ public class ChatServerImpl extends UnicastRemoteObject implements ChatServerInt
         for (String username : desconectados) {
             sendMessage("ChatSD", username + " perdeu a conexao");
         }
+    }
+
+    /**
+     * Responde so a quem pediu, pelo mesmo canal das mensagens. Assim a interface
+     * remota continua igual a do esqueleto da disciplina.
+     */
+    private void listarUsuarios(String solicitante) throws RemoteException {
+        ChatClientInterface client = clients.get(solicitante);
+        if (client == null) {
+            return;
+        }
+
+        List<String> usernames = new ArrayList<>(clients.keySet());
+        usernames.sort(String.CASE_INSENSITIVE_ORDER);
+        client.receiveMessage("ChatSD",
+                "Na sala (" + usernames.size() + "): " + String.join(", ", usernames));
     }
 }

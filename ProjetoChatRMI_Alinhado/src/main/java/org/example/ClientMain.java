@@ -26,6 +26,7 @@ public class ClientMain {
             username = registrar(scanner, server, client);
 
             System.out.println("Conectado ao chat.");
+            System.out.println("Digite /usuarios para ver quem esta na sala.");
             System.out.println("Digite /sair para encerrar.");
 
             while (true) {
